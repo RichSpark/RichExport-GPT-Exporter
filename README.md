@@ -1,4 +1,6 @@
-# GPT Exporter
+# RichExport GPT Exporter
+
+Part of the RichOS suite. [See the suite](https://github.com/RichSpark/RichOS).
 
 ### One archive for large exports (2.4.1)
 
@@ -128,7 +130,7 @@ memory use. The completed archive enters New/Updated history after Chrome
 finishes saving it. Fetched data is removed when a job completes or is explicitly
 discarded. The latest job's status and recent events remain visible.
 
-To update an unpacked installation, reload **GPT Exporter** on
+To update an unpacked installation, reload **RichExport GPT Exporter** on
 `chrome://extensions/`, then reload the ChatGPT tab. Version 2.3.0 cannot recover
 fetches held only in memory by an older version.
 
@@ -153,7 +155,7 @@ Each file contains frontmatter designed to make it more useful (especially in Ob
 
 ### Lean but context-rich files
 
-Despite the added frontmatter, the combined size of all `.md` files GPT Exporter downloads is **3-4 times smaller** than the one giant (almost unusable) file the ChatGPT website gives you with their export. Because the GPT Exporter ignores all the useless crap.
+Despite the added frontmatter, the combined size of all `.md` files RichExport GPT Exporter downloads is **3-4 times smaller** than the one giant (almost unusable) file the ChatGPT website gives you with their export. Because the RichExport GPT Exporter ignores all the useless crap.
 
 This also means:  
 Some of those lean but context-rich Markdown files could also be used for giving context to ChatGPT or other LLMs when you start a new project etc. (Leaner is better because context-window bloat tends to degrade LLM performance.)
@@ -168,26 +170,26 @@ server limits outside this extension's control.
 
 ### Only enable for downloading, then disable 
 
-I recommend that you ONLY enable this browser extension for downloading new or updated ChatGPT threads/conversations (or downloading all initially) and then **disable the GPT Exporter extension afterwards**. Because otherwise it will make the loading of ChatGPT pages slower. It will remember all the settings when you re-enable it later. GPT Exporter will also remember which of your ChatGPT conversations were downloaded when. So, if you update any of those chats later (by continuing the conversation there), the updated conversations will be downloaded next time you click "Export New/Updated" button.
+I recommend that you ONLY enable this browser extension for downloading new or updated ChatGPT threads/conversations (or downloading all initially) and then **disable the RichExport GPT Exporter extension afterwards**. Because otherwise it will make the loading of ChatGPT pages slower. It will remember all the settings when you re-enable it later. RichExport GPT Exporter will also remember which of your ChatGPT conversations were downloaded when. So, if you update any of those chats later (by continuing the conversation there), the updated conversations will be downloaded next time you click "Export New/Updated" button.
 
 During the download process you can open a new browser window and do any non-ChatGPT tasks there. 
 
-If you use **Projects** in ChatGPT (like I do) to organize things, GPT Exporter will automatically create folders with those project names and put all the corresponding `.md` files inside. 
+If you use **Projects** in ChatGPT (like I do) to organize things, RichExport GPT Exporter will automatically create folders with those project names and put all the corresponding `.md` files inside. 
 
 Up to three conversations can be saved as separate files. Larger exports produce one ZIP containing all requested formats and any exceptions report.
 
 ### Manual changes will be overwritten on update
 
 Remember:  
-If you make any changes in one of the downloaded files, all those changes will be overwritten later **IF** you later continue that conversation in ChatGPT and then download that updated chat. Essentially, GPT Exporter creates an extremely usable **backup** of your ChatGPT conversations. Especially when combined with Obsidian. 
+If you make any changes in one of the downloaded files, all those changes will be overwritten later **IF** you later continue that conversation in ChatGPT and then download that updated chat. Essentially, RichExport GPT Exporter creates an extremely usable **backup** of your ChatGPT conversations. Especially when combined with Obsidian. 
 
-The ChatGPT website also gives you an option to download all your conversations. But they bunch it together into one single file and format it in a way that makes the whole thing almost useless. GPT Exporter makes this "backup" super useful. Just the great search functionality of Obsidian makes these downloaded conversations a thousand times more useful than the crappy search you get on the ChatGPT website.
+The ChatGPT website also gives you an option to download all your conversations. But they bunch it together into one single file and format it in a way that makes the whole thing almost useless. RichExport GPT Exporter makes this "backup" super useful. Just the great search functionality of Obsidian makes these downloaded conversations a thousand times more useful than the crappy search you get on the ChatGPT website.
 
 ## Installation 
 
 If you're unfamiliar with installing unpacked Chrome browser extensions, here's how to do it: 
 
-First, click the **Code** button at the top of this page (https://github.com/WebDevBooster/gpt-exporter), click "Download ZIP" and unzip it to a place where you can leave it on your computer forever. 
+First, click the **Code** button at the top of this page (https://github.com/RichSpark/RichExport-GPT-Exporter), click "Download ZIP" and unzip it to a place where you can leave it on your computer forever. 
 
 Then: 
 
@@ -197,9 +199,13 @@ Then:
 4) Navigate to the unzipped folder, click it and click the **Select folder** button. 
 
 That's it. 
-The GPT Exporter extension is now installed and active.  
+The RichExport GPT Exporter extension is now installed and active.  
 Go to a ChatGPT tab, reload it and you're good to go.  
-You can temporarily or permanently pin this extension to your Chrome navbar by clicking the extensions icon in the upper right and clicking the pin icon next to GPT Explorer there. 
+You can temporarily or permanently pin this extension to your Chrome navbar by clicking the extensions icon in the upper right and clicking the pin icon next to RichExport GPT Exporter there. 
 
-Remember to de-activate it (after downloading your stuff from ChatGPT) by clicking the toggle in the lower right corner of the GPT Exporter extension card (on the `chrome://extensions/` page). 
+Remember to de-activate it (after downloading your stuff from ChatGPT) by clicking the toggle in the lower right corner of the RichExport GPT Exporter extension card (on the `chrome://extensions/` page). 
 
+
+## License
+
+The software is under the [MIT License](LICENSE). The RichExport and RichOS names, the RichExport mark and the RichExport icons are not: all rights in them are reserved, as set out file by file in [`docs/legal/BRAND-ASSETS.md`](docs/legal/BRAND-ASSETS.md). Bundled work by other authors and its licenses: [`docs/legal/LICENSING.md`](docs/legal/LICENSING.md).

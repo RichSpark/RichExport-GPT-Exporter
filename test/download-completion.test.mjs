@@ -58,7 +58,9 @@ async function fixture({ count = 1, startError, earlyState } = {}) {
     let handler;
     globalThis.chrome = {
         alarms: { onAlarm, async create(name, info) { alarms.set(name, info); }, async clear(name) { alarms.delete(name); } },
-        action: { async setBadgeText({ text }) { badges.push(text); }, async setBadgeBackgroundColor() {} },
+        action: { async setBadgeText({ text }) { badges.push(text); },
+            async setBadgeBackgroundColor({ color }) { badges.background = color; },
+            async setBadgeTextColor({ color }) { badges.textColor = color; } },
         storage: { local: {
             async get(key) { return { [key]: storage[key] }; },
             async set(values) { Object.assign(storage, structuredClone(values)); }
@@ -288,6 +290,8 @@ test('real background wiring restores a cooldown, recreates alarms and finishes 
     assert.equal(state.status, 'cooldown');
     assert.equal(state.pending, 1);
     assert.equal(f.badges.at(-1), '429');
+    assert.equal(f.badges.background, '#d97706');
+    assert.equal(f.badges.textColor, '#0c1322', 'The rate-limit badge carries navy text');
     const requests = f.requests.length;
     await f.restart();
     assert.equal(f.alarms.has('gpt-exporter-resume'), true);

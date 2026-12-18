@@ -67,7 +67,9 @@ function notifyJob(job) {
     chrome.runtime.sendMessage({ type: 'progress', ...exportState }).catch(() => {});
     const badge = job.status === 'paused' ? '!' : job.status === 'cooldown' ? '429' : job.status === 'complete' && job.exceptions?.length ? '!' : '';
     chrome.action?.setBadgeText({ text: badge }).catch(() => {});
-    chrome.action?.setBadgeBackgroundColor({ color: job.status === 'paused' ? '#b91c1c' : '#b45309' }).catch(() => {});
+    // Round 160 badge colors: navy text clears 3:1 on the icon tile and on light and dark toolbars.
+    chrome.action?.setBadgeBackgroundColor({ color: job.status === 'paused' ? '#ef4444' : '#d97706' }).catch(() => {});
+    chrome.action?.setBadgeTextColor?.({ color: '#0c1322' })?.catch(() => {});
 }
 
 /**
