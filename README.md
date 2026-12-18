@@ -205,3 +205,7 @@ You can temporarily or permanently pin this extension to your Chrome navbar by c
 
 Remember to de-activate it (after downloading your stuff from ChatGPT) by clicking the toggle in the lower right corner of the RichExport GPT Exporter extension card (on the `chrome://extensions/` page). 
 
+
+## License
+
+The software is under the [MIT License](LICENSE). The RichExport and RichOS names, the RichExport mark and the RichExport icons are not: all rights in them are reserved, as set out file by file in [`docs/legal/BRAND-ASSETS.md`](docs/legal/BRAND-ASSETS.md). Bundled work by other authors and its licenses: [`docs/legal/LICENSING.md`](docs/legal/LICENSING.md).
