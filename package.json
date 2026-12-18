@@ -1,7 +1,7 @@
 {
-  "name": "gpt-exporter-tests",
-  "version": "1.0.0",
-  "description": "Test suite for GPT Exporter Chrome extension markdown export",
+  "name": "richexport-gpt-exporter",
+  "version": "2.5.0",
+  "description": "RichExport GPT Exporter, a Chrome extension that exports ChatGPT conversations as Markdown, and its test suite",
   "type": "module",
   "scripts": {
     "test": "node test/runner.mjs && npm run test:downloads && npm run test:recovery",
@@ -10,6 +10,11 @@
     "test:helpers": "node test/runner.mjs --helpers",
     "test:integration": "node test/runner.mjs --integration",
     "test:recovery": "node --test test/export-recovery.test.mjs test/content-errors.test.mjs test/popup-status.test.mjs"
+  },
+  "homepage": "https://github.com/RichSpark/RichExport-GPT-Exporter",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RichSpark/RichExport-GPT-Exporter.git"
   },
   "keywords": [
     "chatgpt",
