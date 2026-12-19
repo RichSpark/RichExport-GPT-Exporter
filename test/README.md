@@ -10,9 +10,6 @@ npm test
 
 # Run download regressions without private formatting fixtures
 npm run test:downloads
-
-# Or use the init script
-./init.sh
 ```
 
 ## Test Approach
