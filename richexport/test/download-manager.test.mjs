@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { setImmediate as tick } from 'node:timers/promises';
-import { createDownloadManager } from '../lib/downloads.js';
+import { createDownloadManager } from '../extension/lib/downloads.js';
 
 function fixture({ search, start, timeoutMs, isCancelled } = {}) {
     const listeners = [];

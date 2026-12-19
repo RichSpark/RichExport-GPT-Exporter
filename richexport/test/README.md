@@ -4,15 +4,19 @@ This test suite validates the markdown export functionality for the GPT Exporter
 
 ## Quick Start
 
+From the repository root, enter the npm package directory. All commands below run there.
+The optional private formatting fixtures stay in `test-exports-and-logs/` and
+`test-vault/` at the repository root.
+
 ```bash
+cd richexport
+npm ci
+
 # Run all tests (formatting fixtures plus download regressions)
 npm test
 
 # Run download regressions without private formatting fixtures
 npm run test:downloads
-
-# Or use the init script
-./init.sh
 ```
 
 ## Test Approach
@@ -66,7 +70,7 @@ These files represent the "source of truth" for what the export should produce.
 
 ### Infrastructure Tests (`--infra`)
 - UTF-16LE JSON file loading
-- ES module imports from `export/markdown.js`
+- ES module imports from `extension/export/markdown.js`
 - Output comparison utility
 
 ### Helper Function Tests (`--helpers`)
@@ -163,7 +167,7 @@ source: https://chatgpt.com/g/g-p-id/c/conversation-id
 
 When implementing the modifications:
 
-1. **Primary file to modify:** `export/markdown.js`
+1. **Primary file to modify:** `extension/export/markdown.js`
 2. **Single filename function:** Use ONE function (`generateFilename`) for both actual .md filenames AND internal parent links
 3. **Branching info location:** Look in `conversation.mapping[nodeId].message.metadata` for `branching_from_conversation_id` and `branching_from_conversation_title`
 4. **Tag sanitization:** NO underscores allowed in tags, only lowercase letters/numbers/hyphens

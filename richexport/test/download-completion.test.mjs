@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
 import { test, afterEach } from 'node:test';
 import { setTimeout as delay, setImmediate as tick } from 'node:timers/promises';
-import { createExportStore } from '../lib/export-store.js';
-import { buildSavedArchive } from '../export/files.js';
-import '../lib/jszip.min.js';
+import { createExportStore } from '../extension/lib/export-store.js';
+import { buildSavedArchive } from '../extension/export/files.js';
+import '../extension/lib/jszip.min.js';
 
 function event() {
     const listeners = new Set();
@@ -125,7 +125,7 @@ async function fixture({ count = 1, startError, earlyState } = {}) {
         Object.assign(item, { state, error });
         onChanged.emit({ id, state: { current: state }, error: { current: error } });
     }
-    await import(`../background.js?download-fixture=${++serial}`);
+    await import(`../extension/background.js?download-fixture=${++serial}`);
     const exports = [];
     function send(message, sender = { id: chrome.runtime.id, url: chrome.runtime.getURL('popup/popup.html') }) {
         // Chrome closes the channel if the listener returns without replying.
@@ -145,7 +145,7 @@ async function fixture({ count = 1, startError, earlyState } = {}) {
             // Drop listeners with the old worker; the IndexedDB factory survives.
             onAlarm.clear();
             onChanged.clear();
-            await import(`../background.js?download-fixture=${++serial}`);
+            await import(`../extension/background.js?download-fixture=${++serial}`);
             await send({ action: 'getExportState' });
         },
         async cleanup() {

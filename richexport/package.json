@@ -1,6 +1,6 @@
 {
   "name": "richexport-gpt-exporter",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "RichExport GPT Exporter, a Chrome extension that exports ChatGPT conversations as Markdown, and its test suite",
   "type": "module",
   "scripts": {

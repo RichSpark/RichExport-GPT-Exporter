@@ -1,11 +1,10 @@
 import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { conversationToMarkdown, generateFilename } from '../export/markdown.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const projectRoot = join(__dirname, '..');
+const projectRoot = join(__dirname, '..', '..');
 
 // Load UTF-16LE JSON file
 function loadUTF16LEJson(filePath) {
@@ -34,19 +33,23 @@ if (!branchConv) {
     process.exit(1);
 }
 
-process.stdout.write('Found branch conversation\n');
-process.stdout.write('Title: ' + JSON.stringify(branchConv.title) + '\n');
+const title = branchConv.title;
+process.stdout.write('Title length: ' + title.length + '\n');
 
-// Generate markdown
-const result = conversationToMarkdown(branchConv);
+// Print each character's code point
+for (let i = 0; i < title.length; i++) {
+    const char = title[i];
+    const code = title.charCodeAt(i);
+    process.stdout.write('Char ' + i + ': ' + code.toString(16).padStart(4, '0') + ' = ' + char + '\n');
+}
 
-process.stdout.write('Generated filename: ' + JSON.stringify(result.filename) + '\n');
+// Compare with expected middle dot
+const expectedMiddleDot = '\u00B7';  // Unicode middle dot
+process.stdout.write('Expected middle dot code: ' + expectedMiddleDot.charCodeAt(0).toString(16) + '\n');
 
-// Expected filename from test-vault
+// Check expected filename character
 const expectedFilename = 'Branch_·_Diacritics_and_Accents_6981255a.md';
-process.stdout.write('Expected filename: ' + JSON.stringify(expectedFilename) + '\n');
-
-// Check if it matches (with or without project folder)
-const filenameWithoutFolder = result.filename.split('/').pop();
-process.stdout.write('Filename without folder: ' + JSON.stringify(filenameWithoutFolder) + '\n');
-process.stdout.write('Match: ' + (filenameWithoutFolder === expectedFilename) + '\n');
+for (let i = 0; i < 10; i++) {
+    const code = expectedFilename.charCodeAt(i);
+    process.stdout.write('Expected char ' + i + ': ' + code.toString(16).padStart(4, '0') + ' = ' + expectedFilename[i] + '\n');
+}

@@ -23,9 +23,9 @@ permits redistribution alongside MIT software.
 
 | Path | What it is | Upstream | License | Terms |
 |---|---|---|---|---|
-| `lib/jszip.min.js` | JSZip 3.10.1, which includes pako | <https://github.com/Stuk/jszip> | MIT or GPLv3 (dual), used here under MIT; pako under MIT | The header of the file |
-| `popup/fonts/Inter-Variable.woff2` | The Inter typeface | <https://github.com/rsms/inter> | SIL Open Font License 1.1 | `popup/fonts/LICENSE-Inter.txt` |
-| `popup/fonts/Newsreader-Regular.woff2` | The Newsreader typeface | <https://github.com/productiontype/Newsreader> | SIL Open Font License 1.1 | `popup/fonts/LICENSE-Newsreader.txt` |
+| `richexport/extension/lib/jszip.min.js` | JSZip 3.10.1, which includes pako | <https://github.com/Stuk/jszip> | MIT or GPLv3 (dual), used here under MIT; pako under MIT | The header of the file |
+| `richexport/extension/popup/fonts/Inter-Variable.woff2` | The Inter typeface | <https://github.com/rsms/inter> | SIL Open Font License 1.1 | `richexport/extension/popup/fonts/LICENSE-Inter.txt` |
+| `richexport/extension/popup/fonts/Newsreader-Regular.woff2` | The Newsreader typeface | <https://github.com/productiontype/Newsreader> | SIL Open Font License 1.1 | `richexport/extension/popup/fonts/LICENSE-Newsreader.txt` |
 
 The fonts are the same files the RichOS app ships. `fake-indexeddb` is a test
 dependency installed by `npm install`; it is not part of the extension and is

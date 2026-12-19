@@ -11,9 +11,9 @@ import { dirname, join } from 'path';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const projectRoot = join(__dirname, '..');
+const projectRoot = join(__dirname, '..', '..');
 
-import { conversationToMarkdown } from '../export/markdown.js';
+import { conversationToMarkdown } from '../extension/export/markdown.js';
 
 /**
  * Load a UTF-16LE encoded JSON file with BOM

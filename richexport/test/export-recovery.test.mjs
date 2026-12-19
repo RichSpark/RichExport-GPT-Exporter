@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { IDBFactory } from 'fake-indexeddb';
-import { createExportStore } from '../lib/export-store.js';
-import { createExportRunner, retryAfterMs } from '../lib/export-job.js';
+import { createExportStore } from '../extension/lib/export-store.js';
+import { createExportRunner, retryAfterMs } from '../extension/lib/export-job.js';
 
 function fixture(count = 1) {
     const db = new IDBFactory();

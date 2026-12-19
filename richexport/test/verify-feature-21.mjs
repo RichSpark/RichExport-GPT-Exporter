@@ -1,7 +1,7 @@
 /**
  * Verify Feature 21: getShortConversationId extracts first 8 characters
  */
-import { getShortConversationId } from '../export/markdown.js';
+import { getShortConversationId } from '../extension/export/markdown.js';
 
 console.log('Testing getShortConversationId function:\n');
 

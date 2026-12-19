@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
-const source = await readFile(new URL('../content.js', import.meta.url), 'utf8');
+const source = await readFile(new URL('../extension/content.js', import.meta.url), 'utf8');
 
 function fixture(responses) {
     const calls = [], handlers = [];

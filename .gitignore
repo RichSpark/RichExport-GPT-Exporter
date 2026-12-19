@@ -7,10 +7,5 @@ test-vault/
 .idea
 .claude/
 
-# Other
-.autocoder
-CLAUDE.md
-claude-progress.txt
-
 # Local dependencies (may point to the external SSD)
-/node_modules
+/richexport/node_modules
