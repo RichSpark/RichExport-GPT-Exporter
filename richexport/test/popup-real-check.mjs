@@ -11,10 +11,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const pw = require(process.env.PLAYWRIGHT_CORE || '/opt/homebrew/lib/node_modules/@playwright/cli/node_modules/playwright-core');
 
-const EXT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const EXT = fileURLToPath(new URL('../extension/', import.meta.url));
 const [ROUND, OUT] = process.argv.slice(2).map((p) => path.resolve(p));
 fs.mkdirSync(OUT, { recursive: true });
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'richexport-profile-'));

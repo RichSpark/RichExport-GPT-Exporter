@@ -17,7 +17,7 @@ import { dirname, join, resolve } from 'path';
 // Get directory paths
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const projectRoot = resolve(__dirname, '..');
+const projectRoot = resolve(__dirname, '..', '..');
 
 // Import the markdown module (will be updated as modifications are implemented)
 import {
@@ -35,9 +35,9 @@ import {
     escapeHexColorCodes,
     sanitizeTitleForFrontmatter,
     wrapImageGroupInCodeFences
-} from '../export/markdown.js';
-import { parseChatGPTConversationUrl } from '../lib/chatgpt-url.js';
-import { createBackupJson } from '../export/json.js';
+} from '../extension/export/markdown.js';
+import { parseChatGPTConversationUrl } from '../extension/lib/chatgpt-url.js';
+import { createBackupJson } from '../extension/export/json.js';
 
 /**
  * Load a UTF-16LE encoded JSON file with BOM

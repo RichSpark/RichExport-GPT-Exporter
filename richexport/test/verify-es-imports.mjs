@@ -6,7 +6,7 @@ import {
     conversationToMarkdown,
     extractMessages,
     formatDate
-} from '../export/markdown.js';
+} from '../extension/export/markdown.js';
 
 console.log('Verifying ES module imports from export/markdown.js:\n');
 

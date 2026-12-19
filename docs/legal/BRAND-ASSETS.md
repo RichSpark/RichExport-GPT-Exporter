@@ -31,16 +31,16 @@ under its own terms.
 
 | Path | What it is |
 |---|---|
-| `icons/icon.svg` | The RichExport mark on its tile, vector master of the extension icon |
-| `icons/icon16.png` | The extension icon, 16 px |
-| `icons/icon32.png` | The extension icon, 32 px |
-| `icons/icon48.png` | The extension icon, 48 px |
-| `icons/icon128.png` | The extension icon, 128 px |
-| `popup/richexport-app-icon@2x.png` | The RichExport app icon, with the RichOS R, in the popup's title row |
+| `richexport/extension/icons/icon.svg` | The RichExport mark on its tile, vector master of the extension icon |
+| `richexport/extension/icons/icon16.png` | The extension icon, 16 px |
+| `richexport/extension/icons/icon32.png` | The extension icon, 32 px |
+| `richexport/extension/icons/icon48.png` | The extension icon, 48 px |
+| `richexport/extension/icons/icon128.png` | The extension icon, 128 px |
+| `richexport/extension/popup/richexport-app-icon@2x.png` | The RichExport app icon, with the RichOS R, in the popup's title row |
 
 ### Artwork embedded in source files
 
-None. The small drawings inside `popup/popup.html` (the open-in-a-window arrow
+None. The small drawings inside `richexport/extension/popup/popup.html` (the open-in-a-window arrow
 and the row chevrons) are plain interface glyphs, not brand artwork, and stay
 under the MIT License with the rest of the file.
 

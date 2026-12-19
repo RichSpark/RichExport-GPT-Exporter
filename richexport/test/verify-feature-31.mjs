@@ -5,14 +5,14 @@
  * Only 'model-name:' (the slug) should remain.
  */
 
-import { conversationToMarkdown } from '../export/markdown.js';
+import { conversationToMarkdown } from '../extension/export/markdown.js';
 import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const projectRoot = join(__dirname, '..');
+const projectRoot = join(__dirname, '..', '..');
 
 // Test 1: Verify generated frontmatter does NOT have 'model:' property
 console.log('=== Feature #31 Verification ===\n');

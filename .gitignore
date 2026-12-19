@@ -8,4 +8,4 @@ test-vault/
 .claude/
 
 # Local dependencies (may point to the external SSD)
-/node_modules
+/richexport/node_modules

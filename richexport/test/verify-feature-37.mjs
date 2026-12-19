@@ -3,7 +3,7 @@
  * Tests callout formatting for user questions
  */
 
-import { conversationToMarkdown, formatUserContentAsCallout } from '../export/markdown.js';
+import { conversationToMarkdown, formatUserContentAsCallout } from '../extension/export/markdown.js';
 
 // Test 1: Simple text formatting
 console.log('=== Test 1: Simple text ===');

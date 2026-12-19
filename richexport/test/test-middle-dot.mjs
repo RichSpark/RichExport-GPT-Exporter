@@ -1,4 +1,4 @@
-import { sanitizeFilename, generateFilename } from '../export/markdown.js';
+import { sanitizeFilename, generateFilename } from '../extension/export/markdown.js';
 
 const title = 'Branch · Diacritics and Accents';
 const id = '6981255a-0c54-8393-9176-98d226ea8c0c';
