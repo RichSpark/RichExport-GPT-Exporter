@@ -36,6 +36,7 @@ under its own terms.
 | `richexport/extension/icons/icon32.png` | The extension icon, 32 px |
 | `richexport/extension/icons/icon48.png` | The extension icon, 48 px |
 | `richexport/extension/icons/icon128.png` | The extension icon, 128 px |
+| `richexport/extension/icons/icon256.png` | The extension icon, 256 px |
 | `richexport/extension/popup/richexport-app-icon@2x.png` | The RichExport app icon, with the RichOS R, in the popup's title row |
 
 ### Artwork embedded in source files
