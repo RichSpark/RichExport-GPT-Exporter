@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.1
+
+Simplified the repository homepage and moved the unpacked Chrome extension to
+`richexport/extension/`. See the [update instructions](README.md#update-an-existing-unpacked-installation)
+to keep your settings and export history.
+
 ## 2.5.0
 
 Renamed the Chrome extension to RichExport GPT Exporter.
