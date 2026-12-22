@@ -165,7 +165,8 @@ function describe(j, now) {
 // ---- a finished export is shown once ------------------------------------------------------------
 // A complete, partial or canceled export is shown when it first reaches the Export tab, for as long
 // as that opening lasts; every later opening shows what you have instead, as the ready state does.
-// It counts as shown only once the Export tab, where its card is, is the tab on screen.
+// It counts as shown only once the Export tab, where its card is, is the tab on screen. A partial
+// export keeps its card while "Export the remaining N" can still continue its saved list.
 function noteFinished(state) {
     if (view !== 'export' || !FINISHED.includes(state.status) || !state.jobId || state.jobId === shownFinished) return;
     shownFinished = showingFinished = state.jobId;
@@ -173,6 +174,7 @@ function noteFinished(state) {
 }
 function shownJob() {
     const j = lastJobState || {};
+    if (j.status === 'partial' && j.canResume && j.remaining > 0) return j;
     return FINISHED.includes(j.status) && j.jobId && j.jobId === shownFinished && j.jobId !== showingFinished
         ? { isRunning: false, phase: null } : j;
 }

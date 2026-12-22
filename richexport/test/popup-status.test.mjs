@@ -355,11 +355,10 @@ test('clearing export history is asked in place and only then sent', async () =>
     assert.ok(f.logEntries().some(e => e.text === 'Export history cleared'));
 });
 
-test('a finished, partial or canceled export is shown once; reopened, the popup shows what was exported', async () => {
+test('a finished or canceled export is shown once; reopened, the popup shows what was exported', async () => {
     const stats = { totalExported: 1284, lastSyncTime: new Date(Date.now() - 2 * 3600_000).toISOString() };
     const finished = {
         complete: ['Export complete', { saved: 1284, fetched: 1284, pending: 0 }],
-        partial: ['Part of your export is saved', { partial: true, finishingEarly: true, saved: 216, remaining: 2299, canResume: true }],
         cancelled: ['Export canceled', {}] // dialect-exempt: the worker's status value
     };
     for (const [status, [title, extra]] of Object.entries(finished)) {
@@ -439,4 +438,31 @@ test('an export that finishes while Options or Activity is on screen is still sh
         assert.equal(back.hidden('job'), false, `${tab}: back on Export, the finished export is there`);
         assert.equal(back.storage.richexport_finished_shown, `job-${tab}`, `${tab}: and now it has been shown`);
     }
+});
+
+test('a partial export keeps Export the remaining N on every opening until it is used or a new export starts', async () => {
+    const storage = { gpt_exporter_settings: {} };
+    const stats = { totalExported: 216, lastSyncTime: new Date().toISOString() };
+    const partial = { ...base, isRunning: false, status: 'partial', phase: 'partial', error: null, partial: true, finishingEarly: true,
+        fetched: 216, saved: 216, remaining: 2299, canResume: true, canEnd: false, canCancel: false, jobId: 'job-partial' };
+    await fixture(partial, undefined, undefined, { stats, storage }).initialize();
+    const reopened = fixture(partial, undefined, undefined, { stats, storage });
+    await reopened.initialize();
+    assert.equal(reopened.hidden('job'), false, 'Reopened, the partial export is still there');
+    assert.equal(reopened.hidden('btnResume'), false);
+    assert.equal(reopened.get('btnResume').textContent, 'Export the remaining 2,299');
+    assert.equal(reopened.hidden('starts'), false, 'A new export can be started instead');
+    assert.equal(reopened.get('btnAll').disabled, false);
+    await reopened.get('btnResume').click();
+    assert.ok(reopened.sent.some(m => m.action === 'resumeExport'));
+
+    // Used: the worker exports the rest as a new job; once that is done and shown, the summary returns.
+    const done = { ...partial, jobId: 'job-remaining', status: 'complete', phase: 'complete', partial: false, finishingEarly: false,
+        saved: 2515, fetched: 2515, pending: 0, remaining: 0, canResume: false };
+    reopened.update(done);
+    assert.equal(reopened.get('jobTitle').textContent, 'Export complete');
+    const after = fixture(done, undefined, undefined, { stats, storage });
+    await after.initialize();
+    assert.equal(after.hidden('job'), true);
+    assert.equal(after.hidden('have'), false);
 });
