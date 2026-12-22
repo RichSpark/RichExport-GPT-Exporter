@@ -31,12 +31,12 @@ under its own terms.
 
 | Path | What it is |
 |---|---|
-| `richexport/extension/icons/icon.svg` | The RichExport mark on its tile, vector master of the extension icon |
-| `richexport/extension/icons/icon16.png` | The extension icon, 16 px |
-| `richexport/extension/icons/icon32.png` | The extension icon, 32 px |
-| `richexport/extension/icons/icon48.png` | The extension icon, 48 px |
-| `richexport/extension/icons/icon128.png` | The extension icon, 128 px |
-| `richexport/extension/icons/icon256.png` | The extension icon, 256 px |
+| `richexport/extension/icons/icon.svg` | The RichExport mark (cloud and down arrow) on its tile, vector master of the 16, 32 and 48 px extension icons |
+| `richexport/extension/icons/icon16.png` | The extension icon, 16 px: the RichExport mark (cloud and down arrow) on its tile |
+| `richexport/extension/icons/icon32.png` | The extension icon, 32 px: the RichExport mark (cloud and down arrow) on its tile |
+| `richexport/extension/icons/icon48.png` | The extension icon, 48 px: the RichExport mark (cloud and down arrow) on its tile |
+| `richexport/extension/icons/icon128.png` | The extension icon, 128 px: the RichExport app icon, with the RichOS R |
+| `richexport/extension/icons/icon256.png` | The extension icon, 256 px: the RichExport app icon, with the RichOS R (the same file as `popup/richexport-app-icon@2x.png`) |
 | `richexport/extension/popup/richexport-app-icon@2x.png` | The RichExport app icon, with the RichOS R, in the popup's title row |
 
 ### Artwork embedded in source files
