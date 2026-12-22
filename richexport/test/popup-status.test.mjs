@@ -26,11 +26,11 @@ function element() {
     return el;
 }
 function fixture(state, connection = { connected: true }, availability = { available: true, conversationId: 'chat' },
-    { stored = {}, stats = { totalExported: 0 } } = {}) {
+    { stored = {}, stats = { totalExported: 0 }, storage: shared } = {}) {
     const elements = new Map();
     const get = id => { if (!elements.has(id)) elements.set(id, element()); return elements.get(id); };
-    const intervals = [], listeners = [], sent = [], storage = { gpt_exporter_settings: stored };
-    let initialize;
+    const intervals = [], listeners = [], sent = [], storage = shared ?? { gpt_exporter_settings: stored };
+    let initialize, click;
     const response = message => ({
         checkConnection: connection, getCurrentConversationTarget: availability,
         getStats: stats, getExportState: state, clearHistory: { success: true }
@@ -40,7 +40,7 @@ function fixture(state, connection = { connected: true }, availability = { avail
         console: { log() {}, error() {} }, Date, String, Number, Math, Set, Promise,
         document: {
             documentElement, getElementById: get, createElement: element, querySelectorAll: () => [],
-            addEventListener(name, callback) { if (name === 'DOMContentLoaded') initialize = callback; }
+            addEventListener(name, callback) { if (name === 'DOMContentLoaded') initialize = callback; if (name === 'click') click = callback; }
         },
         matchMedia: () => ({ matches: true, addEventListener() {} }),
         window: { innerWidth: 400, close() {} },
@@ -70,6 +70,7 @@ function fixture(state, connection = { connected: true }, availability = { avail
     const logEntries = () => get('log').children.map(li => ({ type: li.dataset.type, text: li.children[1].textContent }));
     return { get, initialize: () => initialize(), intervals, sent, storage, documentElement, logEntries,
         hidden: id => get(id).classList.contains('hidden'),
+        show: view => click({ target: { closest: () => ({ dataset: { view } }) } }),
         update(next) { listeners[0]({ type: 'progress', ...next }); }
     };
 }
@@ -352,4 +353,116 @@ test('clearing export history is asked in place and only then sent', async () =>
     await f.get('btnClearYes').click();
     assert.ok(f.sent.some(m => m.action === 'clearHistory'));
     assert.ok(f.logEntries().some(e => e.text === 'Export history cleared'));
+});
+
+test('a finished or canceled export is shown once; reopened, the popup shows what was exported', async () => {
+    const stats = { totalExported: 1284, lastSyncTime: new Date(Date.now() - 2 * 3600_000).toISOString() };
+    const finished = {
+        complete: ['Export complete', { saved: 1284, fetched: 1284, pending: 0 }],
+        cancelled: ['Export canceled', {}] // dialect-exempt: the worker's status value
+    };
+    for (const [status, [title, extra]] of Object.entries(finished)) {
+        const storage = { gpt_exporter_settings: {} };
+        const state = { ...base, isRunning: false, status, phase: status, error: null, canCancel: false, canEnd: false,
+            canResume: false, jobId: `job-${status}`, ...extra };
+        const first = fixture(state, undefined, undefined, { stats, storage });
+        await first.initialize();
+        assert.equal(first.hidden('job'), false, `${status}: the first opening shows the finished export`);
+        assert.equal(first.get('jobTitle').textContent, title);
+        assert.equal(first.hidden('have'), true);
+        first.intervals[0]();
+        assert.equal(first.hidden('job'), false, `${status}: the card stays for as long as this opening lasts`);
+
+        const reopened = fixture(state, undefined, undefined, { stats, storage });
+        await reopened.initialize();
+        assert.equal(reopened.hidden('job'), true, `${status}: reopened, the finished export is not shown again`);
+        assert.equal(reopened.hidden('have'), false, `${status}: reopened, the popup shows what was exported`);
+        assert.equal(reopened.get('haveN').textContent, '1,284');
+        assert.equal(reopened.get('haveLabel').textContent, 'chats exported');
+        assert.equal(reopened.get('haveWhen').textContent, 'Last export 2 hours ago');
+        assert.equal(reopened.hidden('starts'), false);
+        assert.equal(reopened.get('btnAll').disabled, false);
+    }
+});
+
+test('an export that finishes while the popup is open is shown, then the next opening shows the new count', async () => {
+    const storage = { gpt_exporter_settings: {} };
+    const stats = { totalExported: 1284, lastSyncTime: new Date(Date.now() - 3600_000).toISOString() };
+    const running = { ...base, status: 'running', phase: 'fetching_conversations', error: null, jobId: 'job-live' };
+    const f = fixture(running, undefined, undefined, { stats, storage });
+    await f.initialize();
+    assert.equal(f.hidden('have'), true);
+    stats.totalExported = 1290; stats.lastSyncTime = new Date().toISOString();
+    const done = { ...running, isRunning: false, status: 'complete', phase: 'complete', saved: 6, canCancel: false, canEnd: false };
+    f.update(done);
+    assert.equal(f.get('jobTitle').textContent, 'Export complete');
+    assert.equal(f.hidden('job'), false);
+
+    const reopened = fixture(done, undefined, undefined, { stats, storage });
+    await reopened.initialize();
+    assert.equal(reopened.hidden('job'), true);
+    assert.equal(reopened.hidden('have'), false);
+    assert.equal(reopened.get('haveN').textContent, '1,290');
+    assert.equal(reopened.get('haveWhen').textContent, 'Last export just now');
+
+    const next = { ...running, jobId: 'job-next' };
+    reopened.update(next);
+    assert.equal(reopened.hidden('job'), false, 'A new export is shown as before');
+    assert.equal(reopened.hidden('have'), true);
+});
+
+test('an export that finishes while Options or Activity is on screen is still shown on the Export tab', async () => {
+    const stats = { totalExported: 1284, lastSyncTime: new Date().toISOString() };
+    for (const tab of ['options', 'activity']) {
+        const storage = { gpt_exporter_settings: {} };
+        const running = { ...base, status: 'running', phase: 'fetching_conversations', error: null, jobId: `job-${tab}` };
+        const done = { ...running, isRunning: false, status: 'complete', phase: 'complete', saved: 6, canCancel: false, canEnd: false };
+        const f = fixture(running, undefined, undefined, { stats, storage });
+        await f.initialize();
+        f.show(tab);
+        assert.equal(f.hidden('view-export'), true);
+        f.update(done);
+        assert.equal(storage.richexport_finished_shown, undefined, `${tab}: a card nobody saw is not marked as shown`);
+
+        const reopened = fixture(done, undefined, undefined, { stats, storage });
+        await reopened.initialize();
+        assert.equal(reopened.hidden('job'), false, `${tab}: the next opening shows the finished export`);
+        assert.equal(reopened.get('jobTitle').textContent, 'Export complete');
+        assert.equal(storage.richexport_finished_shown, `job-${tab}`);
+
+        const back = fixture(running, undefined, undefined, { stats, storage: { gpt_exporter_settings: {} } });
+        await back.initialize();
+        back.show(tab);
+        back.update(done);
+        back.show('export');
+        assert.equal(back.hidden('job'), false, `${tab}: back on Export, the finished export is there`);
+        assert.equal(back.storage.richexport_finished_shown, `job-${tab}`, `${tab}: and now it has been shown`);
+    }
+});
+
+test('a partial export keeps Export the remaining N on every opening until it is used or a new export starts', async () => {
+    const storage = { gpt_exporter_settings: {} };
+    const stats = { totalExported: 216, lastSyncTime: new Date().toISOString() };
+    const partial = { ...base, isRunning: false, status: 'partial', phase: 'partial', error: null, partial: true, finishingEarly: true,
+        fetched: 216, saved: 216, remaining: 2299, canResume: true, canEnd: false, canCancel: false, jobId: 'job-partial' };
+    await fixture(partial, undefined, undefined, { stats, storage }).initialize();
+    const reopened = fixture(partial, undefined, undefined, { stats, storage });
+    await reopened.initialize();
+    assert.equal(reopened.hidden('job'), false, 'Reopened, the partial export is still there');
+    assert.equal(reopened.hidden('btnResume'), false);
+    assert.equal(reopened.get('btnResume').textContent, 'Export the remaining 2,299');
+    assert.equal(reopened.hidden('starts'), false, 'A new export can be started instead');
+    assert.equal(reopened.get('btnAll').disabled, false);
+    await reopened.get('btnResume').click();
+    assert.ok(reopened.sent.some(m => m.action === 'resumeExport'));
+
+    // Used: the worker exports the rest as a new job; once that is done and shown, the summary returns.
+    const done = { ...partial, jobId: 'job-remaining', status: 'complete', phase: 'complete', partial: false, finishingEarly: false,
+        saved: 2515, fetched: 2515, pending: 0, remaining: 0, canResume: false };
+    reopened.update(done);
+    assert.equal(reopened.get('jobTitle').textContent, 'Export complete');
+    const after = fixture(done, undefined, undefined, { stats, storage });
+    await after.initialize();
+    assert.equal(after.hidden('job'), true);
+    assert.equal(after.hidden('have'), false);
 });

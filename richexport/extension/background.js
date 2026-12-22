@@ -42,6 +42,7 @@ function stopError(mode) {
 function stateFromJob(job) {
     const lastOutput = job?.results.at(-1);
     return job ? {
+        jobId: job.id,
         isRunning: ['running', 'waiting', 'cooldown'].includes(job.status),
         phase: job.phase, status: job.status, current: job.phase === 'fetching_list' ? job.listed || 0 : (job.cursor ?? job.fetched), total: job.total,
         fetched: job.fetched, pending: job.status === 'cancelled' ? 0 : Math.max(0, job.total - (job.cursor ?? job.fetched)), saved: job.saved,

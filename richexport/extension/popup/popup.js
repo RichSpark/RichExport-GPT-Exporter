@@ -7,6 +7,7 @@
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
 const SETTINGS_KEY = 'gpt_exporter_settings';
+const SHOWN_KEY = 'richexport_finished_shown'; // the finished export whose card has been shown once
 const CXL = 'cancelled'; // dialect-exempt: the background worker's own status value, spelled as its code spells it
 const FINISHED = ['complete', 'partial', CXL];
 
@@ -24,6 +25,9 @@ let current = null;         // the getCurrentConversationTarget reply
 let stats = null;           // the getStats reply
 let audit = null;           // the conversation listing counts, once the listing is complete
 let lastJobState = { isRunning: false, phase: null };
+let shownFinished = null;   // the id of the finished export already shown once (stored)
+let showingFinished = null; // the finished export this opening shows
+let view = 'export';        // the tab on screen
 let starting = false;       // an export request is on its way to the background worker
 let lastLogKey = '';
 const loggedEvents = new Set();
@@ -158,9 +162,26 @@ function describe(j, now) {
     return d;
 }
 
+// ---- a finished export is shown once ------------------------------------------------------------
+// A complete, partial or canceled export is shown when it first reaches the Export tab, for as long
+// as that opening lasts; every later opening shows what you have instead, as the ready state does.
+// It counts as shown only once the Export tab, where its card is, is the tab on screen. A partial
+// export keeps its card while "Export the remaining N" can still continue its saved list.
+function noteFinished(state) {
+    if (view !== 'export' || !FINISHED.includes(state.status) || !state.jobId || state.jobId === shownFinished) return;
+    shownFinished = showingFinished = state.jobId;
+    chrome.storage.local.set({ [SHOWN_KEY]: state.jobId });
+}
+function shownJob() {
+    const j = lastJobState || {};
+    if (j.status === 'partial' && j.canResume && j.remaining > 0) return j;
+    return FINISHED.includes(j.status) && j.jobId && j.jobId === shownFinished && j.jobId !== showingFinished
+        ? { isRunning: false, phase: null } : j;
+}
+
 // ---- render -------------------------------------------------------------------------------------
 function render() {
-    const now = Date.now(), j = lastJobState || {};
+    const now = Date.now(), j = shownJob();
     const unfinished = !!j.phase && !FINISHED.includes(j.status);
     const connected = !!(conn && conn.connected), checking = !conn;
     const noFormat = !settings.markdown && !settings.json;
@@ -278,6 +299,7 @@ async function showListingAudit(state) {
 function renderJobState(state) {
     const previousStatus = lastJobState?.status;
     lastJobState = state;
+    noteFinished(state);
     showListingAudit(state);
     for (const event of state.events || []) {
         if (!loggedEvents.has(event.id)) {
@@ -339,6 +361,7 @@ async function updateStats() {
 
 // ---- settings (Options) -------------------------------------------------------------------------
 async function loadSettings() {
+    if (!showingFinished) shownFinished = (await chrome.storage.local.get(SHOWN_KEY))[SHOWN_KEY] || null;
     const result = await chrome.storage.local.get(SETTINGS_KEY);
     const saved = result[SETTINGS_KEY] || {};
     settings.downloadFolder = saved.downloadFolder || '';
@@ -414,10 +437,12 @@ async function control(action, button) {
     }
 }
 
-function show(view) {
+function show(next) {
+    view = next;
     for (const t of document.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t.dataset.view === view));
     for (const v of ['export', 'options', 'activity']) $('view-' + v).classList.toggle('hidden', v !== view);
     $('body').scrollTop = 0;
+    noteFinished(lastJobState || {});
 }
 
 const askClear = asking => {
