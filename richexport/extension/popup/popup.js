@@ -27,6 +27,7 @@ let audit = null;           // the conversation listing counts, once the listing
 let lastJobState = { isRunning: false, phase: null };
 let shownFinished = null;   // the id of the finished export already shown once (stored)
 let showingFinished = null; // the finished export this opening shows
+let view = 'export';        // the tab on screen
 let starting = false;       // an export request is on its way to the background worker
 let lastLogKey = '';
 const loggedEvents = new Set();
@@ -162,10 +163,11 @@ function describe(j, now) {
 }
 
 // ---- a finished export is shown once ------------------------------------------------------------
-// A complete, partial or canceled export is shown when it first reaches the popup, for as long as
-// that opening lasts; every later opening shows what you have instead, as the ready state does.
+// A complete, partial or canceled export is shown when it first reaches the Export tab, for as long
+// as that opening lasts; every later opening shows what you have instead, as the ready state does.
+// It counts as shown only once the Export tab, where its card is, is the tab on screen.
 function noteFinished(state) {
-    if (!FINISHED.includes(state.status) || !state.jobId || state.jobId === shownFinished) return;
+    if (view !== 'export' || !FINISHED.includes(state.status) || !state.jobId || state.jobId === shownFinished) return;
     shownFinished = showingFinished = state.jobId;
     chrome.storage.local.set({ [SHOWN_KEY]: state.jobId });
 }
@@ -433,10 +435,12 @@ async function control(action, button) {
     }
 }
 
-function show(view) {
+function show(next) {
+    view = next;
     for (const t of document.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t.dataset.view === view));
     for (const v of ['export', 'options', 'activity']) $('view-' + v).classList.toggle('hidden', v !== view);
     $('body').scrollTop = 0;
+    noteFinished(lastJobState || {});
 }
 
 const askClear = asking => {
